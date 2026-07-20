@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>みどりの予約 - プロトタイプ (UC01)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF7F0;
+    --surface:#FFFFFF;
+    --ink:#1E2E2A;
+    --ink-muted:#5B6B63;
+    --teal-deep:#0B5E63;
+    --teal-deep-dark:#083F43;
+    --teal-soft:#DCEEEA;
+    --teal-soft-2:#EEF7F5;
+    --moss:#04785A;
+    --moss-soft:#DCEFE5;
+    --clay:#C6531E;
+    --clay-soft:#FBE9DE;
+    --sand:#EFE7D8;
+    --line:#E1DACB;
+    --shadow: 0 18px 40px rgba(30,46,42,0.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    font-family:'Noto Sans JP', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:32px 16px 64px;
+  }
+  .page-head{
+    text-align:center;
+    max-width:640px;
+    margin-bottom:22px;
+  }
+  .page-head .eyebrow{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.14em;
+    color:var(--teal-deep);
+    text-transform:uppercase;
+  }
+  .page-head h1{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900;
+    font-size:26px;
+    margin:6px 0 4px;
+  }
+  .page-head p{
+    font-size:14px;
+    color:var(--ink-muted);
+    margin:0;
+    line-height:1.6;
+  }
+  .stage{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+
+  /* ---------- Phone frame ---------- */
+  .phone{
+    width:390px;
+    height:824px;
+    background:var(--teal-deep-dark);
+    border-radius:52px;
+    padding:14px;
+    box-shadow:var(--shadow);
+    position:relative;
+    flex-shrink:0;
+  }
+  .phone-screen{
+    width:100%;
+    height:100%;
+    background:var(--paper);
+    border-radius:38px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .status-bar{
+    height:40px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 26px;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--ink);
+  }
+  .status-bar .dot-signal{display:flex;gap:3px;align-items:flex-end;}
+  .status-bar .dot-signal span{display:block;width:3px;background:var(--ink);border-radius:1px;}
+  .status-bar .dot-signal span:nth-child(1){height:4px;}
+  .status-bar .dot-signal span:nth-child(2){height:6px;}
+  .status-bar .dot-signal span:nth-child(3){height:8px;}
+  .status-bar .dot-signal span:nth-child(4){height:10px;}
+  .status-bar .battery{
+    width:22px;height:11px;border:1.4px solid var(--ink);border-radius:3px;position:relative;
+  }
+  .status-bar .battery::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:5px;background:var(--ink);border-radius:1px;}
+  .status-bar .battery::before{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:70%;background:var(--ink);border-radius:1px;}
+
+  .app-viewport{
+    position:relative;
+    flex:1;
+    overflow:hidden;
+  }
+  .screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    opacity:0;
+    transform:translateY(10px);
+    pointer-events:none;
+    transition:opacity .28s ease, transform .28s ease;
+  }
+  .screen.active{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .screen{transition:none;}
+  }
+
+  .screen-body{
+    flex:1;
+    overflow-y:auto;
+    padding:22px 22px 130px;
+  }
+  .screen-body.no-pad-bottom{padding-bottom:22px;}
+
+  /* ---------- shared UI ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 18px 6px;
+  }
+  .back-btn{
+    width:44px;height:44px;
+    border-radius:50%;
+    border:none;
+    background:var(--surface);
+    box-shadow:0 2px 6px rgba(30,46,42,0.10);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .back-btn svg{width:20px;height:20px;}
+  .topbar .title{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:17px;
+  }
+
+  /* progress: the "footstep path" signature element */
+  .journey{
+    padding:6px 22px 14px;
+  }
+  .journey-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .journey-track{
+    position:relative;
+    flex:1;
+    height:8px;
+    background:var(--sand);
+    border-radius:6px;
+    overflow:visible;
+  }
+  .journey-fill{
+    height:100%;
+    background:var(--teal-deep);
+    border-radius:6px;
+    transition:width .35s ease;
+  }
+  .journey-foot{
+    position:absolute;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:26px;height:26px;
+    transition:left .35s ease;
+  }
+  .journey-label{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--teal-deep);
+    white-space:nowrap;
+  }
+  .journey-caption{
+    margin-top:8px;
+    font-size:13.5px;
+    color:var(--ink-muted);
+  }
+
+  h2.q{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:22px;
+    line-height:1.5;
+    margin:6px 0 18px;
+  }
+  .hint{
+    font-size:14px;
+    color:var(--ink-muted);
+    margin:-10px 0 18px;
+    line-height:1.6;
+  }
+
+  .primary-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;
+    padding:18px 20px;
+    background:var(--teal-deep);
+    color:#fff;
+    border:none;
+    border-radius:18px;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:19px;
+    cursor:pointer;
+    transition:background .15s ease, opacity .15s ease, transform .1s ease;
+  }
+  .primary-btn:active{transform:scale(0.98);}
+  .primary-btn:disabled{background:#C7CFC9;color:#8B948E;cursor:not-allowed;}
+  .primary-btn.on-clay{background:var(--clay);}
+  .primary-btn.on-moss{background:var(--moss);}
+
+  .secondary-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;
+    padding:14px;
+    background:transparent;
+    color:var(--ink-muted);
+    border:none;
+    font-family:'Noto Sans JP', sans-serif;
+    font-weight:500;
+    font-size:15px;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+
+  .bottom-dock{
+    position:absolute;
+    left:0;right:0;bottom:0;
+    padding:14px 22px 22px;
+    background:linear-gradient(to top, var(--paper) 60%, rgba(250,247,240,0));
+  }
+
+  /* selectable cards / chips */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+  .pick-card{
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:16px;
+    padding:16px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    cursor:pointer;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    color:var(--ink);
+    transition:border-color .15s ease, background .15s ease;
+    min-height:96px;
+    justify-content:center;
+  }
+  .pick-card:hover{border-color:#B9CFC9;}
+  .pick-card.selected{
+    border-color:var(--teal-deep);
+    background:var(--teal-soft);
+    color:var(--teal-deep-dark);
+  }
+  .pick-card .ico{width:30px;height:30px;}
+
+  .chip-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .chip{
+    padding:13px 18px;
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:999px;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .chip.selected{
+    border-color:var(--teal-deep);
+    background:var(--teal-deep);
+    color:#fff;
+  }
+
+  .day-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;}
+  .day-card{
+    position:relative;
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:14px;
+    padding:12px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    cursor:pointer;
+  }
+  .day-card .dow{font-size:12px;color:var(--ink-muted);}
+  .day-card .num{font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:16px;}
+  .day-card.selected{border-color:var(--teal-deep);background:var(--teal-soft);}
+  .day-card.busy{
+    background:#F4F1E9;
+    border-style:dashed;
+    color:#9A9184;
+    cursor:not-allowed;
+  }
+  .day-card.busy .dow, .day-card.busy .num{color:#9A9184;}
+  .day-card .busy-tag{
+    position:absolute;top:-8px;right:-6px;
+    background:var(--clay);color:#fff;
+    font-size:9px;font-weight:700;
+    padding:2px 6px;border-radius:8px;
+    white-space:nowrap;
+  }
+  .cal-status{
+    display:flex;align-items:center;gap:10px;
+    background:var(--teal-soft-2);
+    border-radius:14px;
+    padding:12px 14px;
+    margin:0 22px 18px;
+    font-size:12.5px;
+    color:var(--teal-deep-dark);
+  }
+  .cal-status .icowrap{
+    width:32px;height:32px;border-radius:50%;background:var(--surface);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .cal-status.off{background:var(--sand);color:var(--ink-muted);}
+  .cal-card{
+    background:var(--teal-soft-2);
+    border-radius:16px;
+    padding:16px 18px;
+    margin-top:14px;
+  }
+  .cal-card .row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px;color:var(--ink);}
+  .cal-card .row svg{flex-shrink:0;}
+  .cal-card .row.muted{color:var(--ink-muted);}
+
+  /* wait-time screen */
+  .wait-stage-toggle{display:flex;gap:8px;margin-bottom:18px;}
+  .wait-stage-toggle .chip{flex:1;text-align:center;font-size:13.5px;padding:11px 8px;}
+  .wait-hero{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:24px 20px;
+    text-align:center;
+    margin-bottom:16px;
+  }
+  .wait-hero .num{
+    font-family:'Zen Maru Gothic', sans-serif;font-weight:900;
+    font-size:44px;color:var(--teal-deep-dark);line-height:1;
+  }
+  .wait-hero .num span{font-size:18px;font-weight:700;margin-left:4px;}
+  .wait-hero .cap{font-size:12.5px;color:var(--ink-muted);margin-top:10px;line-height:1.6;}
+  .queue-row{display:flex;align-items:center;gap:5px;justify-content:center;margin-top:16px;flex-wrap:wrap;}
+  .queue-dot{width:16px;height:16px;border-radius:50%;background:var(--teal-deep);}
+  .queue-more{font-size:12px;color:var(--ink-muted);margin-left:4px;}
+  .wait-note{
+    background:var(--teal-soft-2);
+    border-radius:14px;
+    padding:12px 14px;
+    font-size:12.5px;
+    color:var(--teal-deep-dark);
+    line-height:1.6;
+  }
+  .wait-empty{
+    text-align:center;
+    padding:40px 10px;
+    color:var(--ink-muted);
+    font-size:14px;
+    line-height:1.7;
+  }
+
+  .range-row{margin-bottom:14px;}
+  .range-row .rr-label{
+    display:flex;justify-content:space-between;
+    font-size:12.5px;color:var(--ink);margin-bottom:6px;
+  }
+  .range-row .rr-label b{font-family:'Zen Maru Gothic', sans-serif;color:var(--teal-deep);}
+  .range-row input[type="range"]{
+    width:100%;accent-color:#0B5E63;
+  }
+
+  .section-label{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    margin:22px 0 10px;
+    color:var(--ink);
+  }
+  .section-label:first-child{margin-top:0;}
+
+  .slot-card{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:16px;
+    padding:16px 18px;
+    margin-bottom:12px;
+    cursor:pointer;
+  }
+  .slot-card.selected{border-color:var(--teal-deep);background:var(--teal-soft);}
+  .slot-card .time{font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:20px;}
+  .slot-card .doc{font-size:13px;color:var(--ink-muted);margin-top:2px;}
+  .slot-card .check{
+    width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .slot-card.selected .check{background:var(--teal-deep);border-color:var(--teal-deep);}
+  .slot-card.selected .check svg{display:block;}
+  .slot-card .check svg{display:none;width:14px;height:14px;}
+
+  .alt-banner{
+    background:var(--clay-soft);
+    border-radius:16px;
+    padding:16px 18px;
+    margin-bottom:16px;
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .alt-banner .icon-wrap{
+    width:34px;height:34px;border-radius:50%;background:var(--clay);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .alt-banner p{margin:0;font-size:13.5px;line-height:1.6;color:#5A2E14;}
+  .alt-banner p b{font-family:'Zen Maru Gothic', sans-serif;}
+
+  .error-banner{
+    background:var(--clay-soft);
+    border:2px solid var(--clay);
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex;gap:10px;align-items:flex-start;
+    margin-bottom:16px;
+    font-size:13.5px;
+    color:#5A2E14;
+    line-height:1.6;
+  }
+
+  .summary-card{
+    background:var(--surface);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 2px 10px rgba(30,46,42,0.06);
+    border:1px solid var(--line);
+  }
+  .summary-row{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+    gap:16px;
+  }
+  .summary-row:last-child{border-bottom:none;}
+  .summary-row .k{font-size:13px;color:var(--ink-muted);white-space:nowrap;}
+  .summary-row .v{font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:16px;text-align:right;}
+
+  .prep-card{
+    background:var(--teal-soft-2);
+    border-radius:16px;
+    padding:16px 18px;
+    margin-top:16px;
+  }
+  .prep-card .h{font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:14px;color:var(--teal-deep-dark);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .prep-card ul{margin:0;padding-left:20px;font-size:13.5px;line-height:1.9;color:var(--ink);}
+
+  /* auth screen */
+  .auth-center{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 32px;
+    text-align:center;
+  }
+  .auth-mark{
+    width:64px;height:64px;margin-bottom:22px;
+  }
+  .fingerprint-btn{
+    width:140px;height:140px;border-radius:50%;
+    background:var(--surface);
+    border:3px solid var(--teal-deep);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    margin:26px 0 18px;
+    transition:background .2s ease, transform .1s ease;
+  }
+  .fingerprint-btn:active{transform:scale(0.97);}
+  .fingerprint-btn.busy{background:var(--teal-soft);}
+  .fingerprint-btn.ok{background:var(--moss-soft);border-color:var(--moss);}
+  .fingerprint-btn svg{width:58px;height:58px;}
+  .auth-status{font-size:14px;color:var(--ink-muted);min-height:20px;}
+
+  /* home screen */
+  .home-header{
+    padding:26px 22px 6px;
+  }
+  .home-header .greet-sub{font-size:14px;color:var(--ink-muted);}
+  .home-header .greet-main{font-family:'Zen Maru Gothic', sans-serif;font-weight:900;font-size:24px;margin-top:2px;}
+  .home-hero-btn{
+    margin:22px;
+    background:var(--teal-deep);
+    border-radius:22px;
+    padding:26px 22px;
+    color:#fff;
+    display:flex;align-items:center;gap:16px;
+    cursor:pointer;
+    border:none;
+    width:calc(100% - 44px);
+    text-align:left;
+  }
+  .home-hero-btn .hb-icon{
+    width:52px;height:52px;background:rgba(255,255,255,0.15);border-radius:16px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .home-hero-btn .hb-icon svg{width:28px;height:28px;}
+  .home-hero-btn .hb-title{font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:19px;}
+  .home-hero-btn .hb-sub{font-size:13px;color:var(--teal-soft);margin-top:3px;}
+  .next-card{
+    margin:0 22px 22px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:16px 18px;
+  }
+  .next-card .lbl{font-size:12.5px;color:var(--ink-muted);font-family:'Zen Maru Gothic', sans-serif;font-weight:700;}
+  .next-card .val{font-size:15px;margin-top:4px;}
+  .empty-hint{
+    margin:0 22px;
+    font-size:13px;
+    color:var(--ink-muted);
+    line-height:1.7;
+  }
+
+  .bottom-nav{
+    display:flex;
+    border-top:1px solid var(--line);
+    background:var(--surface);
+    padding:10px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .nav-item{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:none;border:none;
+    color:var(--ink-muted);
+    font-size:11px;
+    font-family:'Noto Sans JP', sans-serif;
+    cursor:pointer;
+    padding:6px 2px;
+    border-radius:12px;
+    position:relative;
+  }
+  .nav-item svg{width:22px;height:22px;}
+  .nav-item.active{color:var(--teal-deep);font-weight:700;}
+  .nav-item .soon{
+    position:absolute;top:2px;right:14px;
+    background:var(--clay);color:#fff;
+    font-size:8.5px;font-weight:700;
+    padding:1px 4px;border-radius:6px;
+  }
+
+  .toast{
+    position:absolute;
+    left:20px;right:20px;bottom:100px;
+    background:var(--ink);
+    color:#fff;
+    padding:13px 16px;
+    border-radius:14px;
+    font-size:13.5px;
+    text-align:center;
+    opacity:0;
+    transform:translateY(8px);
+    transition:opacity .22s ease, transform .22s ease;
+    pointer-events:none;
+    z-index:20;
+  }
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  /* searching screen */
+  .searching-center{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    padding:0 30px;text-align:center;
+  }
+  .spinner{
+    width:56px;height:56px;border-radius:50%;
+    border:5px solid var(--teal-soft);
+    border-top-color:var(--teal-deep);
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){
+    .spinner{animation:none;}
+  }
+
+  /* complete screen */
+  .complete-mark{
+    width:88px;height:88px;border-radius:50%;background:var(--moss-soft);
+    display:flex;align-items:center;justify-content:center;
+    margin:8px auto 18px;
+  }
+  .complete-mark svg{width:46px;height:46px;}
+  .complete-title{
+    font-family:'Zen Maru Gothic', sans-serif;font-weight:900;font-size:22px;
+    text-align:center;margin-bottom:6px;
+  }
+  .complete-sub{text-align:center;color:var(--ink-muted);font-size:14px;margin-bottom:22px;}
+
+  /* presenter panel (outside the phone, for talking through the design) */
+  .presenter-panel{
+    width:280px;
+    background:var(--surface);
+    border-radius:20px;
+    padding:20px;
+    border:1px solid var(--line);
+    flex-shrink:0;
+  }
+  .presenter-panel h3{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:15px;margin:0 0 4px;
+  }
+  .presenter-panel p.desc{font-size:12.5px;color:var(--ink-muted);margin:0 0 16px;line-height:1.6;}
+  .presenter-group{margin-bottom:18px;}
+  .presenter-group .g-label{
+    font-size:11.5px;font-weight:700;color:var(--teal-deep);
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:block;
+  }
+  .demo-btn{
+    display:block;width:100%;text-align:left;
+    padding:11px 12px;margin-bottom:8px;
+    background:var(--teal-soft-2);
+    border:1px solid transparent;
+    border-radius:12px;
+    font-family:'Noto Sans JP', sans-serif;
+    font-size:13px;color:var(--ink);
+    cursor:pointer;
+  }
+  .demo-btn.is-active{border-color:var(--teal-deep);background:var(--teal-soft);font-weight:700;}
+  .demo-btn.reset{background:var(--sand);}
+  .presenter-note{
+    font-size:12px;color:var(--ink-muted);
+    background:var(--paper);
+    border-radius:12px;padding:10px 12px;
+    line-height:1.6;
+  }
+
+  @media (max-width:760px){
+    .stage{flex-direction:column;align-items:center;}
+    .presenter-panel{width:390px;order:2;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div class="eyebrow">Prototype · UC01 診察予約をする</div>
+  <h1>みどりの予約 プロトタイプ</h1>
+  <p>本人確認から予約完了までの一連の流れを再現しています。右のパネルから代替シナリオ・例外パターンも確認できます。</p>
+</div>
+
+<div class="stage">
+
+  <div class="phone">
+    <div class="phone-screen">
+      <div class="status-bar">
+        <span id="clock">10:24</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="dot-signal"><span></span><span></span><span></span><span></span></div>
+          <div class="battery"></div>
+        </div>
+      </div>
+
+      <div class="app-viewport" id="viewport">
+
+        <!-- ============ AUTH ============ -->
+        <section class="screen active" id="screen-auth">
+          <div class="auth-center">
+            <svg class="auth-mark" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M12 2C7 2 3 6 3 11v3c0 3.9 3.1 7 7 7h4c3.9 0 7-3.1 7-7v-3c0-5-4-9-9-9Z"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></svg>
+            <h2 class="q" style="margin-bottom:6px;">本人確認をしてください</h2>
+            <p class="hint" style="margin-bottom:0;">指でボタンにゆっくり触れると<br>本人確認ができます</p>
+            <button class="fingerprint-btn" id="authBtn" aria-label="タッチして本人確認する">
+              <svg id="authIcon" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M12 11c1 3 1 6 0 9"/><path d="M8 10.5c1.2-1.2 2.6-1.8 4-1.8s2.8.6 4 1.8"/><path d="M5.5 8C7.5 5.8 9.7 4.7 12 4.7S16.5 5.8 18.5 8"/><path d="M9.2 13.5c.6 2 .6 4 0 6"/><path d="M14.8 13.5c.6 2 .6 4 0 6"/></svg>
+            </button>
+            <div class="auth-status" id="authStatus">ボタンに触れてください</div>
+          </div>
+        </section>
+
+        <!-- ============ HOME ============ -->
+        <section class="screen" id="screen-home">
+          <div class="home-header">
+            <div class="greet-sub">みどり市 健康福祉サービス</div>
+            <div class="greet-main">こんにちは、鈴木様</div>
+          </div>
+          <button class="home-hero-btn" id="goReserveBtn">
+            <span class="hb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <span>
+              <div class="hb-title">診察を予約する</div>
+              <div class="hb-sub">かんたん4ステップで予約できます</div>
+            </span>
+          </button>
+
+          <div class="next-card" id="nextCard" style="display:none;">
+            <div class="lbl">次のご予約</div>
+            <div class="val" id="nextCardVal">-</div>
+          </div>
+          <p class="empty-hint" id="emptyHint">まだご予約はありません。上のボタンから予約できます。</p>
+
+          <div class="cal-status" id="homeCalStatus" style="margin-top:4px;">
+            <div class="icowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+            <span id="homeCalStatusText">カレンダー連携：連携済み</span>
+          </div>
+
+          <div style="flex:1;"></div>
+          <div class="bottom-nav">
+            <button class="nav-item active" id="navReserve">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              予約
+            </button>
+            <button class="nav-item" id="navWaittimeFromHome">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              待ち時間
+            </button>
+            <button class="nav-item" data-soon="通知機能は、次のステップで追加予定です">
+              <span class="soon">近日</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+              通知
+            </button>
+            <button class="nav-item" data-soon="予約一覧（変更・キャンセル）は、次のステップで追加予定です">
+              <span class="soon">近日</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              予約一覧
+            </button>
+          </div>
+        </section>
+        <section class="screen" id="screen-waittime">
+          <div class="home-header" style="padding-bottom:2px;">
+            <div class="greet-sub">みどり市 健康福祉サービス</div>
+            <div class="greet-main" style="font-size:20px;">待ち時間の確認</div>
+          </div>
+          <div class="screen-body no-pad-bottom" style="padding-top:14px;">
+
+            <div id="waitHasReservation">
+              <div class="wait-hero">
+                <div class="num"><span id="waitNum">32</span><span>分</span></div>
+                <div class="cap" id="waitCap">ご予約の状況をもとにした、来院前の目安です。当日受付の状況により前後します。</div>
+                <div class="queue-row" id="queueRow"></div>
+              </div>
+
+              <div class="wait-note" id="waitNote">
+                内科　鈴木様のご予約：7/9(木) 午前 10:00 頃
+              </div>
+            </div>
+
+            <div id="waitNoReservation" style="display:none;" class="wait-empty">
+              <p>まだご予約がありません。<br>予約をすると、ここに待ち時間の目安が表示されます。</p>
+              <button class="primary-btn" id="waitGoReserveBtn" style="margin-top:8px;">診察を予約する</button>
+            </div>
+          </div>
+
+          <div class="bottom-nav">
+            <button class="nav-item" id="navReserveFromWait">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              予約
+            </button>
+            <button class="nav-item active" id="navWaittimeSelf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              待ち時間
+            </button>
+            <button class="nav-item" data-soon="通知機能は、次のステップで追加予定です">
+              <span class="soon">近日</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+              通知
+            </button>
+            <button class="nav-item" data-soon="予約一覧（変更・キャンセル）は、次のステップで追加予定です">
+              <span class="soon">近日</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              予約一覧
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ DEPT ============ -->
+        <section class="screen" id="screen-dept">
+          <div class="topbar">
+            <button class="back-btn" data-back="screen-home" aria-label="ホームに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#1E2E2A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="title">診察の予約</div>
+          </div>
+          <div class="journey">
+            <div class="journey-row">
+              <div class="journey-track">
+                <div class="journey-fill" style="width:12%"></div>
+                <div class="journey-foot" style="left:12%">
+                  <svg viewBox="0 0 24 24" fill="#0B5E63"><ellipse cx="9" cy="7" rx="4" ry="5.2"/><ellipse cx="16" cy="15" rx="4" ry="5.2"/></svg>
+                </div>
+              </div>
+              <span class="journey-label">1 / 4</span>
+            </div>
+            <div class="journey-caption">診療科を選ぶ</div>
+          </div>
+          <div class="screen-body">
+            <h2 class="q">どの診療科を<br>受診しますか？</h2>
+            <div class="grid-2" id="deptGrid">
+              <div class="pick-card" data-dept="内科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M12 21s-7-4.35-9.3-8.5C1 9 2.5 5.5 6 5c2-.3 3.6.8 4.5 2.3C11.4 5.8 13 4.7 15 5c3.5.5 5 4 3.3 7.5C16 17.65 12 21 12 21Z"/></svg>
+                内科
+              </div>
+              <div class="pick-card" data-dept="整形外科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M8 8l8 8M9 4l3 3-2 2-3-3a2.1 2.1 0 0 1 2-2Z"/><path d="M20 15l-3 3-3-3 2-2 3 3a2.1 2.1 0 0 1 1-1Z"/><path d="M4 20l3-3M20 4l-3 3"/></svg>
+                整形外科
+              </div>
+              <div class="pick-card" data-dept="眼科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                眼科
+              </div>
+              <div class="pick-card" data-dept="耳鼻咽喉科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M5 12a7 7 0 0 1 14 0v3a5 5 0 0 1-5 5"/><circle cx="5" cy="15" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                耳鼻咽喉科
+              </div>
+              <div class="pick-card" data-dept="歯科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M12 3c-2.8 0-5 1.8-5 4.6 0 3-1 5.7-1 9 0 2 1 3.4 2.3 3.4 1.6 0 1.4-4.6 3.7-4.6s2.1 4.6 3.7 4.6C17 20 18 18.6 18 16.6c0-3.3-1-6-1-9C17 4.8 14.8 3 12 3Z"/></svg>
+                歯科
+              </div>
+              <div class="pick-card" data-dept="その他">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+                その他
+              </div>
+            </div>
+          </div>
+          <div class="bottom-dock">
+            <button class="primary-btn" id="deptNextBtn" disabled>つぎへ ›</button>
+          </div>
+        </section>
+
+        <!-- ============ DATETIME ============ -->
+        <section class="screen" id="screen-datetime">
+          <div class="topbar">
+            <button class="back-btn" data-back="screen-dept" aria-label="前の画面に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#1E2E2A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="title">診察の予約</div>
+          </div>
+          <div class="journey">
+            <div class="journey-row">
+              <div class="journey-track">
+                <div class="journey-fill" style="width:37%"></div>
+                <div class="journey-foot" style="left:37%">
+                  <svg viewBox="0 0 24 24" fill="#0B5E63"><ellipse cx="9" cy="7" rx="4" ry="5.2"/><ellipse cx="16" cy="15" rx="4" ry="5.2"/></svg>
+                </div>
+              </div>
+              <span class="journey-label">2 / 4</span>
+            </div>
+            <div class="journey-caption">希望日時を選ぶ</div>
+          </div>
+          <div class="cal-status" id="calStatus">
+            <div class="icowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+            <span id="calStatusText">カレンダーと連携しています。ご予定がある日は選べません。</span>
+          </div>
+          <div class="screen-body">
+            <h2 class="q">いつ頃がご希望ですか？</h2>
+            <div class="section-label">日にち</div>
+            <div class="day-grid" id="dayGrid"></div>
+            <div class="section-label">時間帯</div>
+            <div class="chip-row" id="timeChips">
+              <div class="chip" data-time="午前">午前</div>
+              <div class="chip" data-time="午後">午後</div>
+            </div>
+          </div>
+          <div class="bottom-dock">
+            <button class="primary-btn" id="datetimeNextBtn" disabled>空き状況をさがす ›</button>
+          </div>
+        </section>
+
+        <!-- ============ SEARCHING ============ -->
+        <section class="screen" id="screen-searching">
+          <div class="searching-center">
+            <div class="spinner" role="status" aria-label="検索中"></div>
+            <div style="font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:16px;">空き状況を確認しています…</div>
+            <div style="font-size:13px;color:var(--ink-muted);">少しだけお待ちください</div>
+          </div>
+        </section>
+
+        <!-- ============ SLOTS ============ -->
+        <section class="screen" id="screen-slots">
+          <div class="topbar">
+            <button class="back-btn" data-back="screen-datetime" aria-label="前の画面に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#1E2E2A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="title">診察の予約</div>
+          </div>
+          <div class="journey">
+            <div class="journey-row">
+              <div class="journey-track">
+                <div class="journey-fill" style="width:62%"></div>
+                <div class="journey-foot" style="left:62%">
+                  <svg viewBox="0 0 24 24" fill="#0B5E63"><ellipse cx="9" cy="7" rx="4" ry="5.2"/><ellipse cx="16" cy="15" rx="4" ry="5.2"/></svg>
+                </div>
+              </div>
+              <span class="journey-label">3 / 4</span>
+            </div>
+            <div class="journey-caption">空いている時間を選ぶ</div>
+          </div>
+          <div class="screen-body">
+            <h2 class="q" id="slotsHeading">空いている時間はこちらです</h2>
+
+            <div class="alt-banner" id="altBanner" style="display:none;">
+              <div class="icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+              <p><b>あいにく、ご希望の日は空きがありません。</b><br>近い日の候補をご案内します。よろしければお選びください。</p>
+            </div>
+
+            <div id="slotList"></div>
+          </div>
+          <div class="bottom-dock">
+            <button class="primary-btn" id="slotNextBtn" disabled>つぎへ ›</button>
+          </div>
+        </section>
+
+        <!-- ============ CONFIRM ============ -->
+        <section class="screen" id="screen-confirm">
+          <div class="topbar">
+            <button class="back-btn" data-back="screen-slots" aria-label="前の画面に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#1E2E2A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="title">診察の予約</div>
+          </div>
+          <div class="journey">
+            <div class="journey-row">
+              <div class="journey-track">
+                <div class="journey-fill" style="width:87%"></div>
+                <div class="journey-foot" style="left:87%">
+                  <svg viewBox="0 0 24 24" fill="#0B5E63"><ellipse cx="9" cy="7" rx="4" ry="5.2"/><ellipse cx="16" cy="15" rx="4" ry="5.2"/></svg>
+                </div>
+              </div>
+              <span class="journey-label">4 / 4</span>
+            </div>
+            <div class="journey-caption">内容を確認する</div>
+          </div>
+          <div class="screen-body">
+            <h2 class="q">この内容でよろしいですか？</h2>
+
+            <div class="error-banner" id="errorBanner" style="display:none;">
+              通信エラーが発生しました。電波の良い場所でもう一度お試しください。予約はまだ確定していません。
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-row"><div class="k">患者名</div><div class="v">鈴木 道子 様</div></div>
+              <div class="summary-row"><div class="k">診療科</div><div class="v" id="sumDept">-</div></div>
+              <div class="summary-row"><div class="k">ご希望日</div><div class="v" id="sumDate">-</div></div>
+              <div class="summary-row"><div class="k">お時間</div><div class="v" id="sumTime">-</div></div>
+            </div>
+          </div>
+          <div class="bottom-dock">
+            <button class="primary-btn" id="confirmBtn">この内容で予約する</button>
+            <button class="secondary-btn" data-back="screen-slots">戻って選びなおす</button>
+          </div>
+        </section>
+
+        <!-- ============ COMPLETE ============ -->
+        <section class="screen" id="screen-complete">
+          <div class="screen-body no-pad-bottom" style="padding-top:34px;">
+            <div class="complete-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#04785A" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="complete-title">予約が完了しました</div>
+            <div class="complete-sub">ご予約内容はアプリ内でいつでも確認できます</div>
+
+            <div class="summary-card">
+              <div class="summary-row"><div class="k">診療科</div><div class="v" id="sumDept2">-</div></div>
+              <div class="summary-row"><div class="k">ご希望日</div><div class="v" id="sumDate2">-</div></div>
+              <div class="summary-row"><div class="k">お時間</div><div class="v" id="sumTime2">-</div></div>
+            </div>
+
+            <div class="cal-card" id="calCard">
+              <div class="row" id="calAddRow">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04785A" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg>
+                <span>お使いのカレンダーに追加しました</span>
+              </div>
+              <div class="row" id="calNotifyRow">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="2"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+                <span id="calNotifyText">受診前日の18:00にリマインド通知を送ります</span>
+              </div>
+            </div>
+
+            <div class="prep-card">
+              <div class="h">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+                来院前にご準備いただくもの
+              </div>
+              <ul>
+                <li>健康保険証</li>
+                <li>お薬手帳（お持ちの場合）</li>
+                <li>診察券（お持ちの場合）</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bottom-dock" style="position:static;background:none;">
+            <button class="primary-btn on-moss" id="backHomeBtn">ホームにもどる</button>
+          </div>
+        </section>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="presenter-panel">
+    <h3>発表用デモ操作</h3>
+    <p class="desc">プロトタイプの動作パターンを切り替えて確認できます。発表本番でも、この操作で挙動を見せられます。</p>
+
+    <div class="presenter-group">
+      <span class="g-label">空き枠検索の結果</span>
+      <button class="demo-btn is-active" data-mode="normal" data-group="slots">通常：空きがある場合</button>
+      <button class="demo-btn" data-mode="alt" data-group="slots">代替シナリオ：空きがない場合</button>
+    </div>
+
+    <div class="presenter-group">
+      <span class="g-label">予約確定の処理</span>
+      <button class="demo-btn is-active" data-mode="normal" data-group="confirm">通常：予約が確定する</button>
+      <button class="demo-btn" data-mode="error" data-group="confirm">例外：通信エラーが起きる</button>
+    </div>
+
+    <div class="presenter-group">
+      <span class="g-label">カレンダー連携</span>
+      <button class="demo-btn is-active" data-mode="on" data-group="calendar">連携ON：予定がある日は選べない</button>
+      <button class="demo-btn" data-mode="off" data-group="calendar">連携OFF：すべての日を選べる</button>
+    </div>
+
+    <div class="presenter-group">
+      <span class="g-label">待ち時間シミュレーション</span>
+      <button class="demo-btn is-active" data-mode="before" data-group="waitstage">来院前（予約数ベース）</button>
+      <button class="demo-btn" data-mode="after" data-group="waitstage">来院後（受付実測ベース）</button>
+      <div class="range-row" style="margin-top:10px;">
+        <div class="rr-label"><span>待っている人数</span><b id="peopleWaitingVal">4人</b></div>
+        <input type="range" id="peopleWaitingSlider" min="0" max="15" value="4">
+      </div>
+      <div class="range-row">
+        <div class="rr-label"><span>平均診察時間</span><b id="avgMinutesVal">8分</b></div>
+        <input type="range" id="avgMinutesSlider" min="5" max="20" value="8">
+      </div>
+    </div>
+
+    <div class="presenter-group" style="margin-bottom:0;">
+      <button class="demo-btn reset" id="resetBtn">最初からやり直す</button>
+    </div>
+
+    <div class="presenter-note">
+      待ち時間確認は、ご本人には見せず発表者だけが操作するシミュレーションです。実際のシステムでは、予約件数や受付・診察の実測データがサーバー側から自動的に送られてきます。通知・予約一覧は、同じ画面構成に後から追加できるよう、ホーム画面のナビゲーションに枠だけ用意しています。カレンダー連携は既存の予定アプリと繋げる想定のモック動作です。
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var state = {
+    dept: null,
+    date: null,
+    time: null,
+    slot: null,
+    slotsMode: 'normal',
+    confirmMode: 'normal',
+    calendarConnected: true,
+    peopleWaiting: 4,
+    avgMinutes: 8,
+    waitStage: 'before',
+    hasReservation: false
+  };
+
+  var dayOptions = [
+    {dow:'今日',  num:'7/8',  full:'今日 7/8(水)',   busy:false},
+    {dow:'木',    num:'7/9',  full:'明日 7/9(木)',    busy:true,  busyNote:'14:00〜 ご予定あり'},
+    {dow:'金',    num:'7/10', full:'明後日 7/10(金)', busy:false},
+    {dow:'土',    num:'7/11', full:'7/11(土)',        busy:false},
+    {dow:'月',    num:'7/13', full:'7/13(月)',        busy:true,  busyNote:'終日 ご予定あり'},
+    {dow:'火',    num:'7/14', full:'7/14(火)',        busy:false}
+  ];
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goto(id){ showScreen(id); }
+
+  document.querySelectorAll('[data-back]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goto(btn.getAttribute('data-back')); });
+  });
+
+  /* ---------- AUTH ---------- */
+  var authBtn = document.getElementById('authBtn');
+  var authStatus = document.getElementById('authStatus');
+  var authIcon = document.getElementById('authIcon');
+  authBtn.addEventListener('click', function(){
+    if (authBtn.classList.contains('busy') || authBtn.classList.contains('ok')) return;
+    authBtn.classList.add('busy');
+    authStatus.textContent = '確認しています…';
+    setTimeout(function(){
+      authBtn.classList.remove('busy');
+      authBtn.classList.add('ok');
+      authIcon.outerHTML = '<svg id="authIcon" viewBox="0 0 24 24" fill="none" stroke="#04785A" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg>';
+      authStatus.textContent = '本人確認ができました';
+      setTimeout(function(){ goto('screen-home'); }, 550);
+    }, 900);
+  });
+
+  /* ---------- HOME ---------- */
+  document.getElementById('goReserveBtn').addEventListener('click', function(){
+    goto('screen-dept');
+  });
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  document.querySelectorAll('.nav-item[data-soon]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var msg = btn.getAttribute('data-soon');
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+    });
+  });
+  document.getElementById('navWaittimeFromHome').addEventListener('click', function(){
+    renderWait();
+    goto('screen-waittime');
+  });
+
+  /* ---------- WAITTIME ---------- */
+  var waitHasReservation = document.getElementById('waitHasReservation');
+  var waitNoReservation = document.getElementById('waitNoReservation');
+  var waitNum = document.getElementById('waitNum');
+  var waitCap = document.getElementById('waitCap');
+  var waitNote = document.getElementById('waitNote');
+  var queueRow = document.getElementById('queueRow');
+  var peopleWaitingSlider = document.getElementById('peopleWaitingSlider');
+  var avgMinutesSlider = document.getElementById('avgMinutesSlider');
+
+  function renderWait(){
+    if (!state.hasReservation){
+      waitHasReservation.style.display = 'none';
+      waitNoReservation.style.display = 'block';
+      return;
+    }
+    waitHasReservation.style.display = 'block';
+    waitNoReservation.style.display = 'none';
+
+    var predicted = state.peopleWaiting * state.avgMinutes;
+    waitNum.textContent = predicted;
+
+    if (state.waitStage === 'before'){
+      waitCap.textContent = 'ご予約の状況をもとにした、来院前の目安です。当日受付の状況により前後します。';
+    } else {
+      waitCap.textContent = '受付・診察の実測にもとづく、より正確な目安です。';
+    }
+
+    queueRow.innerHTML = '';
+    var shown = Math.min(state.peopleWaiting, 10);
+    for (var i = 0; i < shown; i++){
+      var dot = document.createElement('div');
+      dot.className = 'queue-dot';
+      queueRow.appendChild(dot);
+    }
+    if (state.peopleWaiting > 10){
+      var more = document.createElement('span');
+      more.className = 'queue-more';
+      more.textContent = '+' + (state.peopleWaiting - 10) + '人';
+      queueRow.appendChild(more);
+    }
+
+    waitNote.textContent = (state.dept || '内科') + '　鈴木様のご予約：' + (state.date || '7/9(木)') + ' ' + (state.time || '午前') + ' ' + (state.slot || '10:00 頃');
+  }
+
+  peopleWaitingSlider.addEventListener('input', function(){
+    state.peopleWaiting = parseInt(this.value, 10);
+    document.getElementById('peopleWaitingVal').textContent = state.peopleWaiting + '人';
+    renderWait();
+  });
+  avgMinutesSlider.addEventListener('input', function(){
+    state.avgMinutes = parseInt(this.value, 10);
+    document.getElementById('avgMinutesVal').textContent = state.avgMinutes + '分';
+    renderWait();
+  });
+
+  document.getElementById('navReserveFromWait').addEventListener('click', function(){
+    goto('screen-home');
+  });
+  document.getElementById('waitGoReserveBtn').addEventListener('click', function(){
+    goto('screen-dept');
+  });
+
+  /* ---------- DEPT ---------- */
+  var deptGrid = document.getElementById('deptGrid');
+  var deptNextBtn = document.getElementById('deptNextBtn');
+  deptGrid.addEventListener('click', function(e){
+    var card = e.target.closest('.pick-card');
+    if (!card) return;
+    deptGrid.querySelectorAll('.pick-card').forEach(function(c){ c.classList.remove('selected'); });
+    card.classList.add('selected');
+    state.dept = card.getAttribute('data-dept');
+    deptNextBtn.disabled = false;
+  });
+  deptNextBtn.addEventListener('click', function(){ goto('screen-datetime'); });
+
+  /* ---------- DATETIME ---------- */
+  var dayGrid = document.getElementById('dayGrid');
+  var timeChips = document.getElementById('timeChips');
+  var datetimeNextBtn = document.getElementById('datetimeNextBtn');
+  var calStatusText = document.getElementById('calStatusText');
+  var homeCalStatusText = document.getElementById('homeCalStatusText');
+  var homeCalStatus = document.getElementById('homeCalStatus');
+
+  function checkDatetime(){
+    datetimeNextBtn.disabled = !(state.date && state.time);
+  }
+
+  function renderDayGrid(){
+    dayGrid.innerHTML = '';
+    state.date = null;
+    checkDatetime();
+    dayOptions.forEach(function(opt){
+      var blocked = opt.busy && state.calendarConnected;
+      var card = document.createElement('div');
+      card.className = 'day-card' + (blocked ? ' busy' : '');
+      card.innerHTML =
+        (blocked ? '<span class="busy-tag">予定あり</span>' : '') +
+        '<span class="dow">' + opt.dow + '</span>' +
+        '<span class="num">' + opt.num + '</span>';
+      card.addEventListener('click', function(){
+        if (blocked){
+          toastEl.textContent = 'この日は' + (opt.busyNote || 'ご予定') + 'のため選べません（カレンダー連携中）';
+          toastEl.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+          return;
+        }
+        dayGrid.querySelectorAll('.day-card').forEach(function(c){ c.classList.remove('selected'); });
+        card.classList.add('selected');
+        state.date = opt.full;
+        checkDatetime();
+      });
+      dayGrid.appendChild(card);
+    });
+  }
+
+  function refreshCalendarStatusText(){
+    if (state.calendarConnected){
+      calStatusText.textContent = 'カレンダーと連携しています。ご予定がある日は選べません。';
+      document.getElementById('calStatus').classList.remove('off');
+      homeCalStatusText.textContent = 'カレンダー連携：連携済み';
+      homeCalStatus.classList.remove('off');
+    } else {
+      calStatusText.textContent = 'カレンダー連携はオフです。すべての日をお選びいただけます。';
+      document.getElementById('calStatus').classList.add('off');
+      homeCalStatusText.textContent = 'カレンダー連携：未連携';
+      homeCalStatus.classList.add('off');
+    }
+  }
+
+  timeChips.addEventListener('click', function(e){
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    timeChips.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+    chip.classList.add('selected');
+    state.time = chip.getAttribute('data-time');
+    checkDatetime();
+  });
+  datetimeNextBtn.addEventListener('click', function(){
+    goto('screen-searching');
+    setTimeout(function(){ renderSlots(); goto('screen-slots'); }, 1100);
+  });
+
+  renderDayGrid();
+  refreshCalendarStatusText();
+  renderWait();
+
+  /* ---------- SLOTS ---------- */
+  var slotList = document.getElementById('slotList');
+  var slotNextBtn = document.getElementById('slotNextBtn');
+  var altBanner = document.getElementById('altBanner');
+  var slotsHeading = document.getElementById('slotsHeading');
+
+  var normalSlots = [
+    {t:'10:00', d:'内科　山田 医師'},
+    {t:'10:30', d:'内科　山田 医師'},
+    {t:'11:30', d:'内科　佐藤 医師'}
+  ];
+  var altSlots = [
+    {t:'翌日 9:30', d:'内科　山田 医師'},
+    {t:'翌日 14:00', d:'内科　佐藤 医師'}
+  ];
+
+  function renderSlots(){
+    var isAlt = state.slotsMode === 'alt';
+    altBanner.style.display = isAlt ? 'flex' : 'none';
+    slotsHeading.textContent = isAlt ? '近い日の候補です' : '空いている時間はこちらです';
+    var list = isAlt ? altSlots : normalSlots;
+    slotList.innerHTML = '';
+    state.slot = null;
+    slotNextBtn.disabled = true;
+    list.forEach(function(item, idx){
+      var el = document.createElement('div');
+      el.className = 'slot-card';
+      el.setAttribute('data-idx', idx);
+      el.innerHTML =
+        '<div><div class="time">' + item.t + '</div><div class="doc">' + item.d + '</div></div>' +
+        '<div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>';
+      el.addEventListener('click', function(){
+        slotList.querySelectorAll('.slot-card').forEach(function(c){ c.classList.remove('selected'); });
+        el.classList.add('selected');
+        state.slot = item.t + '（' + item.d + '）';
+        slotNextBtn.disabled = false;
+      });
+      slotList.appendChild(el);
+    });
+  }
+  slotNextBtn.addEventListener('click', function(){
+    document.getElementById('sumDept').textContent = state.dept || '-';
+    document.getElementById('sumDate').textContent = state.date || '-';
+    document.getElementById('sumTime').textContent = (state.time || '') + '　' + (state.slot || '');
+    document.getElementById('errorBanner').style.display = 'none';
+    goto('screen-confirm');
+  });
+
+  /* ---------- CONFIRM ---------- */
+  var confirmBtn = document.getElementById('confirmBtn');
+  var errorBanner = document.getElementById('errorBanner');
+  confirmBtn.addEventListener('click', function(){
+    if (state.confirmMode === 'error'){
+      errorBanner.style.display = 'flex';
+      return;
+    }
+    errorBanner.style.display = 'none';
+    document.getElementById('sumDept2').textContent = state.dept || '-';
+    document.getElementById('sumDate2').textContent = state.date || '-';
+    document.getElementById('sumTime2').textContent = (state.time || '') + '　' + (state.slot || '');
+
+    state.hasReservation = true;
+    document.getElementById('nextCard').style.display = 'block';
+    document.getElementById('nextCardVal').textContent = state.dept + '　' + state.date + '　' + state.time + '　' + state.slot;
+    document.getElementById('emptyHint').style.display = 'none';
+    renderWait();
+
+    var calAddRow = document.getElementById('calAddRow');
+    var calNotifyRow = document.getElementById('calNotifyRow');
+    var calNotifyText = document.getElementById('calNotifyText');
+    if (state.calendarConnected){
+      calAddRow.classList.remove('muted');
+      calAddRow.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04785A" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg><span>お使いのカレンダーに追加しました</span>';
+      calNotifyRow.style.display = 'flex';
+      calNotifyText.textContent = (state.date || 'ご予約日') + 'の前日18:00にリマインド通知を送ります';
+    } else {
+      calAddRow.classList.add('muted');
+      calAddRow.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9184" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>カレンダー未連携のため追加していません</span>';
+      calNotifyRow.style.display = 'none';
+    }
+
+    goto('screen-complete');
+  });
+
+  document.getElementById('backHomeBtn').addEventListener('click', function(){
+    goto('screen-home');
+  });
+
+  /* ---------- presenter panel ---------- */
+  document.querySelectorAll('.demo-btn[data-group]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var group = btn.getAttribute('data-group');
+      var mode = btn.getAttribute('data-mode');
+      document.querySelectorAll('.demo-btn[data-group="' + group + '"]').forEach(function(b){ b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      if (group === 'slots'){ state.slotsMode = mode; }
+      if (group === 'confirm'){ state.confirmMode = mode; }
+      if (group === 'calendar'){
+        state.calendarConnected = (mode === 'on');
+        renderDayGrid();
+        refreshCalendarStatusText();
+      }
+      if (group === 'waitstage'){
+        state.waitStage = mode;
+        renderWait();
+      }
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    state.dept = null; state.date = null; state.time = null; state.slot = null;
+    state.hasReservation = false;
+    deptGrid.querySelectorAll('.pick-card').forEach(function(c){ c.classList.remove('selected'); });
+    timeChips.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+    renderDayGrid();
+    deptNextBtn.disabled = true;
+    datetimeNextBtn.disabled = true;
+    document.getElementById('nextCard').style.display = 'none';
+    document.getElementById('emptyHint').style.display = 'block';
+    renderWait();
+    authBtn.classList.remove('ok','busy');
+    authIcon = document.getElementById('authIcon');
+    authStatus.textContent = 'ボタンに触れてください';
+    document.getElementById('authIcon').outerHTML = '<svg id="authIcon" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M12 11c1 3 1 6 0 9"/><path d="M8 10.5c1.2-1.2 2.6-1.8 4-1.8s2.8.6 4 1.8"/><path d="M5.5 8C7.5 5.8 9.7 4.7 12 4.7S16.5 5.8 18.5 8"/><path d="M9.2 13.5c.6 2 .6 4 0 6"/><path d="M14.8 13.5c.6 2 .6 4 0 6"/></svg>';
+    goto('screen-auth');
+  });
+
+  /* clock */
+  function pad(n){ return n < 10 ? '0'+n : n; }
+  function tick(){
+    var d = new Date();
+    document.getElementById('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  tick(); setInterval(tick, 30000);
+
+})();
+</script>
+</body>
+</html>
