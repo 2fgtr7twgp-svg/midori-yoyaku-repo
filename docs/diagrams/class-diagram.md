@@ -1,7 +1,7 @@
 # クラス図（データモデル）
 
-UC01（診察予約をする）を中心とした、みどりの予約サービスの主要なデータモデル。
-GitHub上でこのファイルを開くと、下記は図として描画される。
+「みどりの予約」プロトタイプの最新データモデル。GitHub上でこのファイルを
+開くと、下記はMermaid図として描画される。
 
 ```mermaid
 classDiagram
@@ -12,52 +12,67 @@ classDiagram
     +phone
   }
   class Reservation {
-    +reservationId
-    +status
-    +createdAt
-  }
-  class TimeSlot {
-    +slotId
-    +startTime
-    +endTime
-    +isAvailable
-  }
-  class Department {
-    +departmentId
-    +name
-  }
-  class Doctor {
-    +doctorId
-    +name
+    +id
+    +dept
+    +hospital
+    +date
+    +time
+    +slot
+    +hasCheckedIn
+    +prepItems[]
   }
   class Hospital {
-    +hospitalId
+    +name
+    +depts[]
+    +distance
+    +wait
+    +amTime
+    +pmTime
+    +parking
+    +cashOnly
+  }
+  class Department {
     +name
   }
+  class KakaritsukeSetting {
+    +dept
+    +hospitalName
+  }
   class Notification {
-    +notificationId
-    +type
-    +sentAt
+    +title
+    +body
+    +time
+    +unread
   }
   class CalendarEvent {
-    +eventId
     +date
     +title
   }
+
   Patient "1" --> "many" Reservation : makes
-  Reservation "many" --> "1" TimeSlot : reserves
-  TimeSlot "many" --> "1" Doctor : belongs to
-  Doctor "many" --> "1" Department : works in
-  Department "many" --> "1" Hospital : part of
+  Reservation "many" --> "1" Hospital : booked at
+  Reservation "many" --> "1" Department : for
+  Hospital "many" --> "many" Department : offers
+  Patient "1" --> "many" KakaritsukeSetting : sets (1 per dept)
+  KakaritsukeSetting "many" --> "1" Hospital : points to
+  Patient "1" --> "many" Notification : receives
   Reservation "1" --> "many" Notification : triggers
   Patient "1" --> "many" CalendarEvent : syncs (連携時のみ・読み取り専用)
 ```
 
 ## 補足
 
+- `Reservation` は患者ごとに**複数件を配列で保持**する（同時に複数の
+  診療科・病院への予約が存在できる）。これにより「予約一覧」機能と、
+  「同日・時間帯の重複チェック」の両方が成立する。
+- `Hospital.depts[]` により、1つの病院が複数の診療科を提供できる
+  （総合病院）一方、専門クリニックは1〜2診療科に限定できる。
+- `prepItems[]` は予約確定時点のスナップショットであり、後から
+  ルールが変わっても過去の予約内容には影響しない。
+- `KakaritsukeSetting` は診療科ごとに1件（未設定も可）。病院比較画面の
+  並び順（かかりつけ優先）に使われる。
 - `CalendarEvent` は患者の既存カレンダー（外部連携）に存在する予定で、
   予約日時との重複判定にのみ使う読み取り専用データ。本システムのDBには
   複製・保存しない想定。
-- `Notification` の `type` には `予約完了` `前日リマインド` などが入る。
-- 待ち時間の計算（UC04）は `TimeSlot` の予約数と、`Doctor` ごとの
-  平均診察時間から算出する想定（詳細は [spec.md](../spec.md) 参照）。
+- 待ち時間の計算（UC04）は、`Reservation` の予約件数と平均診察時間から
+  算出する想定（詳細は [spec.md](../spec.md) 参照）。

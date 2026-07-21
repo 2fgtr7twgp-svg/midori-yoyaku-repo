@@ -23,7 +23,7 @@
 <g>
   <rect class="box" x="60" y="124" width="340" height="56" rx="8" fill="#DCEEEA" stroke="#0B5E63"/>
   <text class="th" x="230" y="148" text-anchor="middle">本人確認をする</text>
-  <text class="ts" x="230" y="168" text-anchor="middle">指紋・顔認証などで確認</text>
+  <text class="ts" x="230" y="168" text-anchor="middle">マイナンバーカード＋暗証番号</text>
 </g>
 <line x1="230" y1="180" x2="230" y2="220" class="arr" marker-end="url(#arrow)"/>
 
@@ -42,7 +42,7 @@
 
 <g>
   <rect class="box" x="60" y="400" width="340" height="56" rx="8" fill="#DCEEEA" stroke="#0B5E63"/>
-  <text class="th" x="230" y="424" text-anchor="middle">空いている時間を選択</text>
+  <text class="th" x="230" y="424" text-anchor="middle">病院を比較して選ぶ</text>
   <text class="ts" x="230" y="444" text-anchor="middle">候補一覧からタップして選ぶ</text>
 </g>
 <line x1="400" y1="428" x2="450" y2="428" class="arr" marker-end="url(#arrow)"/>
