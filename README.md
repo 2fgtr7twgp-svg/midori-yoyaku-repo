@@ -17,8 +17,6 @@
 │       ├── system-architecture.svg
 │       └── class-diagram.md
 └── presentation/          企画書・発表資料
-    ├── proposal_draft_v1.pptx
-    ├── proposal_city_submission_v2.pptx
     └── 最終発表用企画書.pptx
 ```
 

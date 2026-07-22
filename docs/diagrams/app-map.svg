@@ -1,6 +1,6 @@
 <svg width="720" height="460" viewBox="0 0 720 460" xmlns="http://www.w3.org/2000/svg" font-family="'Zen Maru Gothic','Noto Sans JP',sans-serif">
 <title>アプリ全体のタブ構成</title>
-<desc>本人確認のあとホーム画面に入り、予約・受付・待ち時間・通知・予約一覧の5つのタブに分かれる全体構成図。予約タブからは診療科選択以降の予約フローに進む。</desc>
+<desc>本人確認のあとホーム画面に入り、予約・受付・待ち時間・通知・予約一覧の5つのタブに分かれる全体構成図。予約タブからは診療科選択以降の予約フローに進む。ホーム画面からは、かかりつけ医の設定・予約詳細・今すぐ受診（急な体調不良向けの緊急フロー）にも直接アクセスできる。</desc>
 <style>
   .th{font-size:14px;font-weight:700;fill:#17282B;}
   .th-w{font-size:14px;font-weight:700;fill:#FFFFFF;}
@@ -69,6 +69,11 @@
 <rect x="20" y="290" width="200" height="60" rx="10" fill="#F1F8F7" stroke="#B7C4C1" stroke-width="1.2"/>
 <text class="th" x="120" y="315" text-anchor="middle">予約詳細</text>
 <text class="ts" x="120" y="335" text-anchor="middle">持ち物チェックリスト</text>
+
+<polyline points="360,128 360,145 290,145 290,280 360,280 360,290" class="arr" fill="none" marker-end="url(#arrow)"/>
+<rect x="260" y="290" width="200" height="60" rx="10" fill="#FBE9DE" stroke="#C6531E" stroke-width="1.2"/>
+<text class="th" x="360" y="315" text-anchor="middle">今すぐ受診</text>
+<text class="ts" x="360" y="335" text-anchor="middle">日時選択をスキップ・電話相談へ</text>
 
 <!-- booking sub-flow -->
 <rect x="30" y="380" width="660" height="60" rx="10" fill="#083F43"/>
