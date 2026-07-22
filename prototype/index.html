@@ -712,6 +712,42 @@
   .home-hero-btn .hb-icon svg{width:28px;height:28px;}
   .home-hero-btn .hb-title{font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:19px;}
   .home-hero-btn .hb-sub{font-size:13px;color:var(--teal-soft);margin-top:3px;}
+
+  .home-choice-row{
+    display:flex;gap:12px;
+    margin:0 22px 20px;
+  }
+  .home-choice-btn{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;
+    padding:20px 12px;
+    border:none;border-radius:20px;
+    cursor:pointer;
+  }
+  .home-choice-btn.primary{background:var(--teal-deep);}
+  .home-choice-btn.urgent{background:var(--clay);}
+  .home-choice-btn .cb-icon{
+    width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.18);
+    display:flex;align-items:center;justify-content:center;margin-bottom:10px;
+  }
+  .home-choice-btn .cb-icon svg{width:26px;height:26px;}
+  .home-choice-btn .cb-title{font-family:'Zen Maru Gothic', sans-serif;font-weight:700;font-size:16px;color:#fff;}
+  .home-choice-btn .cb-sub{font-size:11px;color:rgba(255,255,255,0.85);margin-top:4px;line-height:1.4;white-space:nowrap;}
+
+  .urgent-link{
+    display:flex;align-items:center;gap:8px;
+    width:calc(100% - 44px);
+    margin:0 22px 18px;
+    padding:13px 16px;
+    background:var(--clay-soft);
+    border:1px solid var(--clay);
+    border-radius:14px;
+    font-family:'Noto Sans JP', sans-serif;
+    font-size:13px;color:#5A2E14;
+    cursor:pointer;
+  }
+  .urgent-link .arrow{margin-left:auto;color:var(--clay);font-weight:700;}
   .next-card{
     display:block;
     width:calc(100% - 44px);
@@ -1051,13 +1087,18 @@
             <div class="greet-sub">みどり市 健康福祉サービス</div>
             <div class="greet-main">こんにちは、鈴木様</div>
           </div>
-          <button class="home-hero-btn" id="goReserveBtn">
-            <span class="hb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-            <span>
-              <div class="hb-title">診察を予約する</div>
-              <div class="hb-sub">かんたん4ステップで予約できます</div>
-            </span>
-          </button>
+          <div class="home-choice-row">
+            <button class="home-choice-btn primary" id="goReserveBtn">
+              <span class="cb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+              <div class="cb-title">予約する</div>
+              <div class="cb-sub">日時と病院を選ぶ</div>
+            </button>
+            <button class="home-choice-btn urgent" id="goUrgentBtn">
+              <span class="cb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
+              <div class="cb-title">今すぐ受診</div>
+              <div class="cb-sub">急な体調不良に</div>
+            </button>
+          </div>
 
           <button class="next-card" id="nextCard" style="display:none;">
             <div class="lbl">次のご予約</div>
@@ -1312,6 +1353,55 @@
           </div>
         </section>
 
+        <!-- ============ URGENT 今すぐ受診 ============ -->
+        <section class="screen" id="screen-urgent">
+          <div class="topbar">
+            <button class="back-btn" data-back="screen-home" aria-label="ホームに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#1E2E2A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="title">今すぐ受診</div>
+          </div>
+          <div class="screen-body">
+            <div class="alt-banner" style="margin-top:4px;">
+              <div class="icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+              <p><b>意識がない、激しい胸の痛みなど、命に関わる症状があるときは</b><br>このアプリを使わず、ためらわずに119番へ連絡してください。</p>
+            </div>
+            <div class="cal-status" id="urgentTimeStatus" style="margin:0 0 18px;">
+              <div class="icowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <span id="urgentTimeStatusText">現在：平日昼間　診療中の病院を探します</span>
+            </div>
+            <h2 class="q">どの診療科が近いですか？</h2>
+            <p class="hint">選ぶと、今すぐ診てもらえる病院を比較できます</p>
+            <div class="grid-2" id="urgentDeptGrid">
+              <div class="pick-card" data-dept="内科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M12 21s-7-4.35-9.3-8.5C1 9 2.5 5.5 6 5c2-.3 3.6.8 4.5 2.3C11.4 5.8 13 4.7 15 5c3.5.5 5 4 3.3 7.5C16 17.65 12 21 12 21Z"/></svg>
+                内科
+              </div>
+              <div class="pick-card" data-dept="整形外科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M8 8l8 8M9 4l3 3-2 2-3-3a2.1 2.1 0 0 1 2-2Z"/><path d="M20 15l-3 3-3-3 2-2 3 3a2.1 2.1 0 0 1 1-1Z"/><path d="M4 20l3-3M20 4l-3 3"/></svg>
+                整形外科
+              </div>
+              <div class="pick-card" data-dept="眼科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                眼科
+              </div>
+              <div class="pick-card" data-dept="耳鼻咽喉科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M5 12a7 7 0 0 1 14 0v3a5 5 0 0 1-5 5"/><circle cx="5" cy="15" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                耳鼻咽喉科
+              </div>
+              <div class="pick-card" data-dept="歯科">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><path d="M12 3c-2.8 0-5 1.8-5 4.6 0 3-1 5.7-1 9 0 2 1 3.4 2.3 3.4 1.6 0 1.4-4.6 3.7-4.6s2.1 4.6 3.7 4.6C17 20 18 18.6 18 16.6c0-3.3-1-6-1-9C17 4.8 14.8 3 12 3Z"/></svg>
+                歯科
+              </div>
+              <div class="pick-card" data-dept="その他">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0B5E63" stroke-width="1.6"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+                その他
+              </div>
+            </div>
+          </div>
+          <div class="bottom-dock">
+            <button class="primary-btn on-clay" id="urgentNextBtn" disabled>今すぐ診てもらえる病院を探す ›</button>
+          </div>
+        </section>
+
         <!-- ============ DEPT ============ -->
         <section class="screen" id="screen-dept">
           <div class="topbar">
@@ -1413,7 +1503,7 @@
         <!-- ============ SLOTS ============ -->
         <section class="screen" id="screen-slots">
           <div class="topbar">
-            <button class="back-btn" data-back="screen-datetime" aria-label="前の画面に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#1E2E2A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="back-btn" id="slotsBackBtn" data-back="screen-datetime" aria-label="前の画面に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#1E2E2A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
             <div class="title">診察の予約</div>
           </div>
           <div class="journey">
@@ -1450,8 +1540,9 @@
 
             <div id="slotList"></div>
           </div>
-          <div class="bottom-dock">
+          <div class="bottom-dock" id="slotsDock">
             <button class="primary-btn" id="slotNextBtn" disabled>つぎへ ›</button>
+            <button class="secondary-btn" id="slotsBackHomeBtn" style="display:none;">ホームにもどる</button>
           </div>
         </section>
 
@@ -1556,6 +1647,12 @@
     <p class="desc">プロトタイプの動作パターンを切り替えて確認できます。発表本番でも、この操作で挙動を見せられます。</p>
 
     <div class="presenter-group">
+      <span class="g-label">今すぐ受診：現在の時間帯</span>
+      <button class="demo-btn is-active" data-mode="day" data-group="timeContext">平日昼間</button>
+      <button class="demo-btn" data-mode="night" data-group="timeContext">夜間・休日</button>
+    </div>
+
+    <div class="presenter-group">
       <span class="g-label">空き枠検索の結果</span>
       <button class="demo-btn is-active" data-mode="normal" data-group="slots">通常：空きがある場合</button>
       <button class="demo-btn" data-mode="alt" data-group="slots">代替シナリオ：空きがない場合</button>
@@ -1637,6 +1734,8 @@
     waitStage: 'before',
     reservations: [],       // 複数の予約を持てるようにするリスト {id,dept,hospital,date,time,slot,hasCheckedIn}
     currentReservationId: null,
+    isUrgent: false,
+    timeContext: 'day',   // 'day'（平日昼間）｜'night'（夜間・休日）※発表用デモで切り替え
     kakaritsukeMap: {
       '内科': 'みどり中央病院',
       '整形外科': '',
@@ -1751,8 +1850,37 @@
 
   /* ---------- HOME ---------- */
   document.getElementById('goReserveBtn').addEventListener('click', function(){
+    state.isUrgent = false;
     goto('screen-dept');
   });
+  document.getElementById('goUrgentBtn').addEventListener('click', function(){
+    state.isUrgent = true;
+    refreshUrgentTimeStatus();
+    goto('screen-urgent');
+  });
+  var urgentDeptGrid = document.getElementById('urgentDeptGrid');
+  var urgentNextBtn = document.getElementById('urgentNextBtn');
+  urgentDeptGrid.addEventListener('click', function(e){
+    var card = e.target.closest('.pick-card');
+    if (!card) return;
+    urgentDeptGrid.querySelectorAll('.pick-card').forEach(function(c){ c.classList.remove('selected'); });
+    card.classList.add('selected');
+    state.dept = card.getAttribute('data-dept');
+    urgentNextBtn.disabled = false;
+  });
+  urgentNextBtn.addEventListener('click', function(){
+    state.date = '本日';
+    state.time = state.timeContext === 'night' ? '夜間・休日' : '本日中';
+    goto('screen-searching');
+    setTimeout(function(){ renderSlots(); goto('screen-slots'); }, 1100);
+  });
+  function refreshUrgentTimeStatus(){
+    var el = document.getElementById('urgentTimeStatusText');
+    if (!el) return;
+    el.textContent = state.timeContext === 'night'
+      ? '現在：夜間・休日　対応できる病院は限られます'
+      : '現在：平日昼間　診療中の病院を探します';
+  }
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
   document.querySelectorAll('.nav-item[data-soon]').forEach(function(btn){
@@ -2261,18 +2389,19 @@
   var favoriteHospitals = {}; // 押した「お気に入り」を覚えておくメモ（セッション中のみ）
 
   var hospitals = [
-    { name:'みどり中央病院',     depts:['内科','整形外科','眼科','耳鼻咽喉科','歯科','その他'], distance:0.8, wait:25, amTime:'10:00', pmTime:'14:00', parking:true,  cashOnly:false },
-    { name:'さくらクリニック',   depts:['眼科','その他'], distance:1.2, wait:10, amTime:'10:20', pmTime:'14:20', parking:false, cashOnly:false },
-    { name:'みどり第二病院',     depts:['内科','整形外科','耳鼻咽喉科'], distance:1.5, wait:40, amTime:'10:40', pmTime:'14:40', parking:true,  cashOnly:true },
-    { name:'あおば内科クリニック', depts:['内科'], distance:2.0, wait:15, amTime:'9:50',  pmTime:'13:50', parking:false, cashOnly:false },
-    { name:'はと整形外科',       depts:['整形外科'], distance:2.3, wait:30, amTime:'11:00', pmTime:'15:00', parking:true,  cashOnly:true },
-    { name:'みなみ診療所',       depts:['内科','耳鼻咽喉科','その他'], distance:2.8, wait:5,  amTime:'10:10', pmTime:'14:10', parking:false, cashOnly:true },
-    { name:'けやき医院',         depts:['歯科','その他'], distance:3.1, wait:20, amTime:'11:20', pmTime:'15:20', parking:true,  cashOnly:false },
-    { name:'のぞみクリニック',   depts:['耳鼻咽喉科','その他'], distance:3.5, wait:35, amTime:'9:40',  pmTime:'13:40', parking:false, cashOnly:true }
+    { name:'みどり中央病院',     depts:['内科','整形外科','眼科','耳鼻咽喉科','歯科','その他'], distance:0.8, wait:25, amTime:'10:00', pmTime:'14:00', parking:true,  cashOnly:false, hours:'day' },
+    { name:'さくらクリニック',   depts:['眼科','その他'], distance:1.2, wait:10, amTime:'10:20', pmTime:'14:20', parking:false, cashOnly:false, hours:'day' },
+    { name:'みどり第二病院',     depts:['内科','整形外科','耳鼻咽喉科'], distance:1.5, wait:40, amTime:'10:40', pmTime:'14:40', parking:true,  cashOnly:true, hours:'day' },
+    { name:'あおば内科クリニック', depts:['内科'], distance:2.0, wait:15, amTime:'9:50',  pmTime:'13:50', parking:false, cashOnly:false, hours:'day' },
+    { name:'はと整形外科',       depts:['整形外科'], distance:2.3, wait:30, amTime:'11:00', pmTime:'15:00', parking:true,  cashOnly:true, hours:'day' },
+    { name:'みなみ診療所',       depts:['内科','耳鼻咽喉科','その他'], distance:2.8, wait:5,  amTime:'10:10', pmTime:'14:10', parking:false, cashOnly:true, hours:'day' },
+    { name:'けやき医院',         depts:['歯科','その他'], distance:3.1, wait:20, amTime:'11:20', pmTime:'15:20', parking:true,  cashOnly:false, hours:'day' },
+    { name:'のぞみクリニック',   depts:['耳鼻咽喉科','その他'], distance:3.5, wait:35, amTime:'9:40',  pmTime:'13:40', parking:false, cashOnly:true, hours:'day' },
+    { name:'みどり市夜間休日応急診療所', depts:['内科','耳鼻咽喉科','その他'], distance:1.6, wait:30, amTime:'今すぐ', pmTime:'今すぐ', parking:true, cashOnly:false, hours:'night' }
   ];
   var altHospitals = [
-    { name:'みどり中央病院', depts:['内科','整形外科','眼科','耳鼻咽喉科','歯科','その他'], distance:0.8, wait:15, amTime:'翌日 9:30',  pmTime:'翌日 14:00', parking:true, cashOnly:false },
-    { name:'みどり第二病院', depts:['内科','整形外科','耳鼻咽喉科'], distance:1.5, wait:20, amTime:'翌日 11:00', pmTime:'翌日 15:30', parking:true, cashOnly:true }
+    { name:'みどり中央病院', depts:['内科','整形外科','眼科','耳鼻咽喉科','歯科','その他'], distance:0.8, wait:15, amTime:'翌日 9:30',  pmTime:'翌日 14:00', parking:true, cashOnly:false, hours:'day' },
+    { name:'みどり第二病院', depts:['内科','整形外科','耳鼻咽喉科'], distance:1.5, wait:20, amTime:'翌日 11:00', pmTime:'翌日 15:30', parking:true, cashOnly:true, hours:'day' }
   ];
 
 
@@ -2295,11 +2424,19 @@
     var isAlt = state.slotsMode === 'alt';
     var isPM = state.time === '午後';
     altBanner.style.display = isAlt ? 'flex' : 'none';
-    slotsHeading.textContent = isAlt ? '近い日に診察できる病院です' : 'この時間に診察できる病院です';
+
+    if (state.isUrgent){
+      slotsHeading.textContent = state.timeContext === 'night' ? '今、対応できる病院です（夜間・休日）' : '今、診てもらえる病院です';
+    } else {
+      slotsHeading.textContent = isAlt ? '近い日に診察できる病院です' : 'この時間に診察できる病院です';
+    }
 
     var list = (isAlt ? altHospitals : hospitals).filter(function(h){
       return h.depts.indexOf(state.dept) !== -1;
     });
+    if (state.isUrgent){
+      list = list.filter(function(h){ return h.hours === state.timeContext; });
+    }
     var mode = state.sortMode || 'wait_asc';
     var kakaHospital = state.kakaritsukeMap[state.dept] || '';
     // かかりつけ→お気に入り→それ以外、のグループ順は固定。グループの中は選んだ条件で並び替え
@@ -2323,10 +2460,48 @@
     state.hospital = null;
     slotNextBtn.disabled = true;
 
+    var isNightCallMode = state.isUrgent;
+    document.getElementById('slotsBackBtn').setAttribute('data-back', state.isUrgent ? 'screen-urgent' : 'screen-datetime');
+    document.getElementById('slotNextBtn').style.display = isNightCallMode ? 'none' : 'block';
+    document.getElementById('slotsBackHomeBtn').style.display = isNightCallMode ? 'block' : 'none';
+
+    if (state.isUrgent && list.length === 0){
+      var none = document.createElement('div');
+      none.className = 'alt-banner';
+      none.innerHTML = '<div class="icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div><p><b>この診療科・時間帯では、対応できる病院が見つかりませんでした。</b><br>お住まいの地域の救急安心センター（＃7119）にご相談ください。</p>';
+      slotList.appendChild(none);
+    }
+
     list.forEach(function(item){
-      var time = isPM ? item.pmTime : item.amTime;
+      var isNightCall = state.isUrgent;
+      var time = state.isUrgent ? '今すぐ受付中' : (isPM ? item.pmTime : item.amTime);
       var isFav = !!favoriteHospitals[item.name];
       var isKaka = item.name === kakaHospital;
+
+      if (isNightCall){
+        var callEl = document.createElement('div');
+        callEl.className = 'hosp-card';
+        callEl.innerHTML =
+          '<div class="hosp-row">' +
+            '<div class="info">' +
+              '<div class="name-row"><span class="name">' + item.name + '</span></div>' +
+              '<div class="meta">待ち人数のめやす 約' + item.wait + '分　・　' + item.distance + 'km　・　' + (item.parking ? '駐車場あり' : '駐車場なし') + '</div>' +
+              '<div class="hosp-time">まずお電話でご相談ください</div>' +
+            '</div>' +
+          '</div>' +
+          '<button class="primary-btn on-clay" style="margin-top:12px;" data-call="' + item.name + '">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="margin-right:6px;vertical-align:-3px;"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z"/></svg>' +
+            'この診療所に電話する' +
+          '</button>';
+        callEl.querySelector('[data-call]').addEventListener('click', function(){
+          toastEl.textContent = item.name + 'に発信します（プロトタイプのためシミュレーションです）';
+          toastEl.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2800);
+        });
+        slotList.appendChild(callEl);
+        return;
+      }
 
       // 同じ日にすでに入っている自分の予約と、時間が重なっていないかをチェック
       var candidateMin = parseTimeToMinutes(time);
@@ -2387,6 +2562,9 @@
     document.getElementById('sumTime').textContent = (state.time || '') + '　' + (state.slot || '');
     document.getElementById('errorBanner').style.display = 'none';
     goto('screen-confirm');
+  });
+  document.getElementById('slotsBackHomeBtn').addEventListener('click', function(){
+    goto('screen-home');
   });
 
   /* ---------- CONFIRM ---------- */
@@ -2512,6 +2690,10 @@
       document.querySelectorAll('.demo-btn[data-group="' + group + '"]').forEach(function(b){ b.classList.remove('is-active'); });
       btn.classList.add('is-active');
       if (group === 'slots'){ state.slotsMode = mode; }
+      if (group === 'timeContext'){
+        state.timeContext = mode;
+        refreshUrgentTimeStatus();
+      }
       if (group === 'confirm'){ state.confirmMode = mode; }
       if (group === 'authpin'){ state.authPinMode = mode; }
       if (group === 'calendar'){
@@ -2528,11 +2710,14 @@
 
   document.getElementById('resetBtn').addEventListener('click', function(){
     state.dept = null; state.hospital = null; state.date = null; state.time = null; state.slot = null;
+    state.isUrgent = false;
     state.reservations = [];
     state.currentReservationId = null;
     notifications = [];
     updateNotifBadges();
     deptGrid.querySelectorAll('.pick-card').forEach(function(c){ c.classList.remove('selected'); });
+    urgentDeptGrid.querySelectorAll('.pick-card').forEach(function(c){ c.classList.remove('selected'); });
+    urgentNextBtn.disabled = true;
     timeChips.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
     renderDayGrid();
     deptNextBtn.disabled = true;
